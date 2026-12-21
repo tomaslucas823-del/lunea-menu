@@ -753,7 +753,42 @@
 
     .review-name { margin: 0; font-size: 11px; font-weight: 600; }
     .review-category { margin: 4px 0 0; color: rgba(255,255,255,.65); font-size: 8px; }
+    .review-unit-price { margin: 3px 0 0; color: rgba(255,255,255,.68); font-size: 8px; }
     .review-price { color: #fff; font-size: 10px; font-weight: 600; white-space: nowrap; }
+
+    .review-end { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px;
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+      border-radius: 99px;
+      background: rgba(20, 15, 12, .34);
+    }
+
+    .quantity-button {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color .18s ease, transform .18s ease;
+    }
+
+    .quantity-button:hover { background: color-mix(in srgb, var(--accent) 42%, transparent); }
+    .quantity-button:active { transform: scale(.88); }
+    .quantity-count { min-width: 20px; text-align: center; font-size: 10px; font-weight: 600; }
+    .review-empty { grid-column: 1 / -1; margin: 8px 0; color: rgba(255,255,255,.7); font-size: 10px; text-align: center; }
+    .review-actions .primary-button:disabled { opacity: .48; cursor: not-allowed; }
 
     .review-total {
       display: flex;
@@ -1104,7 +1139,7 @@
     const grid = document.getElementById('productGrid');
     const emptyState = document.getElementById('emptyState');
     const favorites = new Set();
-    const selected = new Set();
+    const selected = new Map();
     const filterButtons = [...document.querySelectorAll('.filter-chip')];
     let activeFilter = 'todos';
     let favoritesOnly = false;
@@ -1159,10 +1194,9 @@
       select.innerHTML = '<svg class="plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
       select.addEventListener('click', () => {
         const add = !selected.has(item.id);
-        if (add) selected.add(item.id);
+        if (add) selected.set(item.id, 1);
         else selected.delete(item.id);
-        select.setAttribute('aria-pressed', String(add));
-        select.setAttribute('aria-label', `${add ? 'Remover' : 'Adicionar'} ${item.title} ${add ? 'da' : 'à'} seleção`);
+        synchronizeSelectionButton(item);
         updateSelectionDock();
       });
 
@@ -1210,12 +1244,20 @@
     }
 
     function updateSelectionDock() {
-      const count = selected.size;
+      const count = [...selected.values()].reduce((sum, quantity) => sum + quantity, 0);
       const dock = document.getElementById('selectionDock');
       const menuIsActive = document.getElementById('menuView').classList.contains('is-active');
       dock.classList.toggle('is-visible', count > 0 && menuIsActive);
       document.getElementById('selectionCount').textContent = String(count);
-      document.getElementById('selectionLabel').textContent = count === 1 ? 'prato adicionado' : 'pratos adicionados';
+      document.getElementById('selectionLabel').textContent = count === 1 ? 'item selecionado' : 'itens selecionados';
+    }
+
+    function synchronizeSelectionButton(item) {
+      const button = grid.querySelector(`[data-id="${item.id}"] .card-select`);
+      if (!button) return;
+      const isSelected = selected.has(item.id);
+      button.setAttribute('aria-pressed', String(isSelected));
+      button.setAttribute('aria-label', `${isSelected ? 'Remover' : 'Adicionar'} ${item.title} ${isSelected ? 'da' : 'à'} seleção`);
     }
 
     function money(value) {
@@ -1229,7 +1271,9 @@
       chosen.forEach((item, index) => {
         const row = document.createElement('div');
         row.className = 'review-row';
+        row.dataset.itemId = item.id;
         row.style.animationDelay = `${Math.min(index, 5) * .07}s`;
+        const quantity = selected.get(item.id);
         const image = document.createElement('img');
         image.src = item.image;
         image.alt = '';
@@ -1240,26 +1284,93 @@
         const category = document.createElement('p');
         category.className = 'review-category';
         category.textContent = categoryNames[item.category];
-        details.append(title, category);
+        const unitPrice = document.createElement('p');
+        unitPrice.className = 'review-unit-price';
+        unitPrice.textContent = `${money(item.price)} por unidade`;
+        details.append(title, category, unitPrice);
+
+        const end = document.createElement('div');
+        end.className = 'review-end';
         const price = document.createElement('span');
         price.className = 'review-price';
-        price.textContent = money(item.price);
-        row.append(image, details, price);
+        price.textContent = money(item.price * quantity);
+        const quantityControl = document.createElement('div');
+        quantityControl.className = 'quantity-control';
+        quantityControl.setAttribute('role', 'group');
+        quantityControl.setAttribute('aria-label', `Quantidade de ${item.title}`);
+        const decrease = document.createElement('button');
+        decrease.className = 'quantity-button';
+        decrease.type = 'button';
+        decrease.setAttribute('aria-label', `Reduzir quantidade de ${item.title}`);
+        decrease.textContent = '−';
+        const quantityLabel = document.createElement('span');
+        quantityLabel.className = 'quantity-count';
+        quantityLabel.setAttribute('aria-live', 'polite');
+        quantityLabel.setAttribute('aria-atomic', 'true');
+        quantityLabel.textContent = String(quantity);
+        const increase = document.createElement('button');
+        increase.className = 'quantity-button';
+        increase.type = 'button';
+        increase.setAttribute('aria-label', `Aumentar quantidade de ${item.title}`);
+        increase.textContent = '+';
+        decrease.addEventListener('click', () => changeQuantity(item, -1, row, quantityLabel, price));
+        increase.addEventListener('click', () => changeQuantity(item, 1, row, quantityLabel, price));
+        quantityControl.append(decrease, quantityLabel, increase);
+        end.append(price, quantityControl);
+        row.append(image, details, end);
         container.append(row);
       });
-      const total = chosen.reduce((sum, item) => sum + item.price, 0);
       const totalRow = document.createElement('div');
       totalRow.className = 'review-total';
-      totalRow.innerHTML = `<span>${chosen.length} ${chosen.length === 1 ? 'item' : 'itens'} selecionados</span><strong>${money(total)}</strong>`;
+      totalRow.setAttribute('aria-live', 'polite');
+      totalRow.setAttribute('aria-atomic', 'true');
+      totalRow.innerHTML = '<span></span><strong></strong>';
       container.append(totalRow);
-      fillSuccess(chosen, total);
+      updateReviewTotals();
     }
 
-    function fillSuccess(chosen, total) {
+    function changeQuantity(item, difference, row, quantityLabel, priceLabel) {
+      const next = (selected.get(item.id) || 0) + difference;
+      if (next <= 0) {
+        selected.delete(item.id);
+        row.remove();
+        synchronizeSelectionButton(item);
+      } else {
+        selected.set(item.id, next);
+        quantityLabel.textContent = String(next);
+        priceLabel.textContent = money(item.price * next);
+      }
+      updateSelectionDock();
+      updateReviewTotals();
+    }
+
+    function updateReviewTotals() {
+      const container = document.getElementById('reviewItems');
+      const chosen = items.filter(item => selected.has(item.id));
+      const quantity = chosen.reduce((sum, item) => sum + selected.get(item.id), 0);
+      const total = chosen.reduce((sum, item) => sum + item.price * selected.get(item.id), 0);
+      const totalRow = container.querySelector('.review-total');
+      totalRow.querySelector('span').textContent = `${quantity} ${quantity === 1 ? 'item selecionado' : 'itens selecionados'}`;
+      totalRow.querySelector('strong').textContent = money(total);
+      document.getElementById('confirmSelection').disabled = quantity === 0;
+      if (quantity === 0) {
+        if (!container.querySelector('.review-empty')) {
+          const empty = document.createElement('p');
+          empty.className = 'review-empty';
+          empty.textContent = 'A seleção está vazia. Volte ao menu para escolher novamente.';
+          container.insertBefore(empty, totalRow);
+        }
+      } else {
+        container.querySelector('.review-empty')?.remove();
+      }
+      fillSuccess(total, quantity);
+    }
+
+    function fillSuccess(total, quantity) {
       const summary = document.getElementById('successSummary');
       summary.replaceChildren();
       const rows = [
-        ['Itens escolhidos', String(chosen.length)],
+        ['Unidades escolhidas', String(quantity)],
         ['Total estimado', money(total)],
         ['Local', 'Estoril · Beira']
       ];
