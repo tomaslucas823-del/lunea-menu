@@ -178,34 +178,6 @@
       transform: scale(1.04);
     }
 
-    .cover-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: rgba(255,255,255,.82);
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: .24em;
-      text-transform: uppercase;
-      animation: fade-in .7s both;
-    }
-
-    .cover-top .open-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      letter-spacing: .12em;
-    }
-
-    .open-dot::before {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #a4c29a;
-      box-shadow: 0 0 12px rgba(164, 194, 154, .8);
-      content: "";
-    }
-
     .cover-brand {
       display: flex;
       flex: 1;
@@ -233,25 +205,41 @@
     }
 
     .welcome-card {
-      padding: clamp(20px, 4vw, 28px);
-      border: 1px solid var(--edge);
-      border-radius: 28px;
-      background: var(--glass);
-      color: var(--ink);
-      box-shadow: 0 18px 50px rgba(20, 13, 9, .22);
-      backdrop-filter: blur(22px) saturate(130%);
-      -webkit-backdrop-filter: blur(22px) saturate(130%);
+      display: flex;
+      justify-content: center;
+      padding: 0;
       animation: card-rise .8s .18s cubic-bezier(.2, .8, .2, 1) both;
     }
 
-    .welcome-title {
-      margin: 0 0 17px;
-      font-family: var(--sans);
-      font-size: clamp(16px, 2.4vw, 18px);
-      font-weight: 500;
-      letter-spacing: .03em;
-      text-align: center;
+    .cover-menu-button {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid rgba(221,164,136,.3);
+      border-radius: 99px;
+      background: rgba(30,24,20,.38);
+      color: rgba(255,249,241,.92);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .07em;
+      cursor: pointer;
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+      transition: background-color .22s ease, border-color .22s ease, transform .22s ease;
     }
+
+    .cover-menu-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(221,164,136,.48);
+      background: rgba(30,24,20,.52);
+    }
+
+    .cover-menu-button:active { transform: scale(.97); }
+    .cover-menu-button svg { width: 13px; height: 13px; }
 
     .primary-button {
       position: relative;
@@ -1006,17 +994,12 @@
   <p class="frame-label">MOYORA · MENU DIGITAL</p>
   <main class="app-shell" id="app">
     <section class="page cover-page is-active" id="coverView" aria-label="Boas-vindas à Moyora">
-    <div class="cover-top">
-      <span>ESTORIL · BEIRA</span>
-      <span class="open-dot">Aberto hoje</span>
-    </div>
       <div class="cover-brand">
         <img class="cover-logo" src="images/moyora-logo.png" alt="Moyora">
       <p class="cover-subtitle">CAFÉ · COREANO-MOÇAMBICANO</p>
       </div>
       <div class="welcome-card">
-      <h1 class="welcome-title">Bem-vindo à Moyora</h1>
-      <button class="primary-button" type="button" data-open-menu>
+        <button class="cover-menu-button" type="button" data-open-menu>
         Explorar o menu
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
