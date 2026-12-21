@@ -965,9 +965,10 @@
       .app-shell { width: 100%; height: 100dvh; min-height: 580px; border: 0; border-radius: 0; }
       .cover-page { padding: 22px 19px calc(18px + env(safe-area-inset-bottom)); }
       .menu-page { padding-top: 14px; }
-      .menu-topbar { top: -14px; margin-top: -14px; grid-template-columns: auto minmax(0, 1fr) auto; }
-      .menu-tools { gap: 3px; }
-      .menu-topbar .icon-button { width: 31px; height: 31px; }
+      .menu-topbar { top: -14px; margin-top: -14px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+      .header-logo img { width: 78px; }
+      .menu-tools { gap: 2px; justify-self: end; }
+      .menu-topbar .icon-button { width: 26px; height: 26px; }
       .filters { top: 50px; }
       .product-grid { gap: 9px; }
       .product-card { border-radius: 14px; }
@@ -978,6 +979,11 @@
       .card-description { font-size: 7.5px; }
       .selection-dock { bottom: calc(12px + env(safe-area-inset-bottom)); }
       .review-page, .success-page { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-width: 360px) {
+      .header-logo img { width: 72px; }
+      .menu-topbar .icon-button { width: 24px; height: 24px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
